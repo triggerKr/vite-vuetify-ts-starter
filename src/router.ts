@@ -1,20 +1,15 @@
-import { useGlobalStore } from '@/store';
+import { useGlobalStore } from '@/store'; //Pinia에서 만든 글로벌 스토어를 가져옵니다.
 import {
-  createRouter,
+  createRouter, //Vue Router에서 라우터 생성과 히스토리 모드를 정의합니다.
   createWebHistory,
-  type Router,
+  type Router, //Vue Router의 타입 정의
   type NavigationGuardNext,
   type RouteLocationNormalized,
   type RouteRecordRaw
 } from 'vue-router';
 
 // Components
-import HomeView from '@/views/HomeView.vue';
-
-// Pinia Store
-
-// Unimplemented in Vuetify 3.5.6
-// import { goTo } from 'vuetify/services';
+import HomeView from '@/views/HomeView.vue'; //라우터에서 사용할 페이지 컴포넌트를 가져옵니다.
 
 /** Router Rules */
 const routes: RouteRecordRaw[] = [
@@ -26,71 +21,46 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/about',
     name: 'About',
-    // route level code-splitting
-    // this generates a separate chunk (About.[hash].js) for this route
-    // which is lazy-loaded when the route is visited.
     component: async () => await import('@/views/AboutView.vue')
   }
 ];
 
 /** Vue Router */
 const router: Router = createRouter({
-  /**
-   * History Mode
-   *
-   * @see {@link https://router.vuejs.org/guide/essentials/history-mode.html }
-   */
   history: createWebHistory(import.meta.env.BASE_URL), // createWebHashHistory(import.meta.env.BASE_URL)
-  /*
-  scrollBehavior: (to, _from, savedPosition) => {
-    let scrollTo: number | string = 0;
-
-    if (to.hash) {
-      scrollTo = to.hash;
-    } else if (savedPosition) {
-      scrollTo = savedPosition.top;
-    }
-    return goTo(scrollTo);
-  },
-  */
   routes
 });
 
-// Global before guards
-// https://router.vuejs.org/guide/advanced/navigation-guards.html#global-before-guards}
+//라우터 이동 전 실행되는 코드입니다.
 router.beforeEach(
   async (
-    _to: RouteLocationNormalized,
-    _from: RouteLocationNormalized,
-    next: NavigationGuardNext
+    _to: RouteLocationNormalized, //이동할 라우트 정보
+    _from: RouteLocationNormalized, //현재 라우트 정보
+    next: NavigationGuardNext //라우트 이동 허용
   ) => {
     const globalStore = useGlobalStore();
-    // Show Loading
-    // comment out for https://github.com/logue/vite-vuetify-ts-starter/issues/16
-    // globalStore.setLoading(true);
 
-    // Hide snack bar
     globalStore.setMessage('');
     next();
   }
 );
 
-// Global After Hooks
-// https://router.vuejs.org/guide/advanced/navigation-guards.html#global-after-hooks}
+//라우트 이동 후 항상 실행
+//로딩 상태 해제, 트래킹 등 처리 가능
 router.afterEach(() => {
   const globalStore = useGlobalStore();
   // Hide Loading
   globalStore.setLoading(false);
 });
 
-/*
+/* 스크롤 동작: 페이지 이동 시 스크롤 위치를 제어
 const scrollBehavior = async (
   to: RouteLocationNormalized,
   _from: RouteLocationNormalized,
   savedPosition: RouteLocation
 ): Promise<any> => {
   let scrollpos = {};
-  if (to.hash) {
+  if (to.hash) {//URL에 #id가 있으면 해당 엘리먼트로 스크롤
     scrollpos = {
       el: to.hash,
       behavior: 'smooth',

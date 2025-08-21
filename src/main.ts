@@ -18,6 +18,6 @@ vue.use(vuetify);
 
 // Run!
 router
-  .isReady()
-  .then(() => vue.mount('#app'))
+  .isReady() //Vue Router가 초기화될 때까지 기다림
+  .then(() => vue.mount('#app'))//라우터 준비가 끝나면 Vue 앱을 #app 요소에 연결
   .catch(e => console.error(e));

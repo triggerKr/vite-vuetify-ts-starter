@@ -21,43 +21,43 @@ import DrawerComponent from '@/components/DrawerComponent.vue';
 /** Vuetify Theme */
 const theme = useTheme();
 
-/** Global Store */
+/** 앱 전역 상태 (로딩, 메시지, 프로그레스 바) */
 const globalStore = useGlobalStore();
 
-/** Config Store */
+/** 환경 설정 상태 (테마 등) */
 const configStore = useConfigStore();
 
 /** Title */
 const title = import.meta.env.VITE_APP_TITLE ?? 'Vuetify3 Application';
 
-/** drawer visibility */
+/** 좌측 내비게이션 드로어 표시 여부 */
 const drawer: Ref<boolean> = ref(false);
 
-/** loading overlay visibility */
+/** 로딩 오버레이 표시 여부, 글로벌 스토어 연동 */
 const loading: WritableComputedRef<boolean> = computed({
   get: () => globalStore.loading,
   set: v => globalStore.setLoading(v)
 });
 
-/** Appbar progressbar value */
+/** AppBar 프로그레스 바 값 */
 const progress: ComputedRef<number | null> = computed(() => globalStore.progress);
 
-/** Snackbar visibility */
+/** 스낵바 표시 여부 */
 const snackbarVisibility: Ref<boolean> = ref(false);
 
-/** Snackbar text */
+/** 스낵바에 보여줄 메시지 */
 const snackbarText: ComputedRef<string> = computed(() => globalStore.message);
 
-/** Toggle Dark mode */
+/** 다크 모드인지 확인, Vuetify 테마에 바인딩 */
 const isDark: ComputedRef<string> = computed(() => (configStore.theme ? 'dark' : 'light'));
 
-// When snackbar text has been set, show snackbar.
+// globalStore.message 값이 바뀌면 스낵바 자동 표시
 watch(
   () => globalStore.message,
   message => (snackbarVisibility.value = message !== '')
 );
 
-/** Clear store when snackbar hide */
+/** 메시지가 비어있으면 스낵바 숨김 */
 const onSnackbarChanged = async () => {
   globalStore.setMessage();
   await nextTick();
@@ -88,6 +88,8 @@ onMounted(() => {
       />
     </v-app-bar>
 
+    <!--라우터 페이지 렌더링-->
+
     <v-main>
       <router-view v-slot="{ Component, route }">
         <!--transition :name="route.meta.transition as string || 'fade'"-->
@@ -101,16 +103,17 @@ onMounted(() => {
     </v-overlay>
 
     <v-snackbar v-model="snackbarVisibility" @update:model-value="onSnackbarChanged">
-      {{ snackbarText }}
+      {{ snackbarText }}gg
       <template #actions>
         <v-btn icon="mdi-close" @click="onSnackbarChanged" />
       </template>
     </v-snackbar>
 
     <v-footer app elevation="3">
-      <span class="mr-5">2025 &copy;</span>
+      <span class="mr-5">2025!! &copy;</span>
     </v-footer>
   </v-app>
+  <!-- 메타 태그와 아이콘을 head에 추가 -->
   <teleport to="head">
     <meta name="theme-color" :content="theme.computedThemes.value[isDark].colors.primary" />
     <link rel="icon" :href="logo" type="image/svg+xml" />
